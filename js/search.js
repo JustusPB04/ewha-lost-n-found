@@ -31,7 +31,7 @@ async function loadCategories() {
 async function loadItems() {
   const { data, error } = await supabaseClient
     .from("items")
-    .select("*")
+    .select(id, user_id, category_id, name, description, pickup_method, found_date, found_location, created_at, categories (name))
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -65,12 +65,12 @@ async function loadItems() {
   
   itemList.innerHTML = "";
 
-  data.forEach((item) => {
+  for (const item of data) {
     const card = document.createElement("a");
     card.className = "item-card";
     card.style.cursor = "pointer"; 
     card.dataset.name = item.name || "";
-    card.dataset.category = item.category_id || "";
+    card.dataset.categoryId = item.category_id || "";
     card.dataset.location = item.found_location || "";
     card.dataset.date = item.found_date || item.created_at || "";
 
@@ -86,9 +86,9 @@ async function loadItems() {
         })
       : "Unknown";
 
-    const imageUrl = imageMap.get(item.id);
-    const imageContent = imageUrl
-      ? `<img src="${imageUrl}" alt="${item.name || "Item image"}">`
+    const signedUrl = await getFirstItemImageUrl(item.id);
+    const imageContent = signedUrl
+      ? `<img src="${signedUrl}" alt="${item.name}">`
       : "📦";
 
     card.innerHTML = `
