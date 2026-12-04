@@ -55,7 +55,7 @@ async function loadItems() {
     if (!imageMap.has(img.item_id) && img.storage_path) {
       const { data: publicUrlData } = supabaseClient.storage
         .from("item-images") //storage bucket 이름 변경!
-        .getPublicUrl(img.storage_path);
+        .createSignedUrl(img.storage_path);
 
       if (publicUrlData?.publicUrl) {
         imageMap.set(img.item_id, publicUrlData.publicUrl);
@@ -75,7 +75,7 @@ async function loadItems() {
     card.dataset.date = item.found_date || item.created_at || "";
 
     card.addEventListener("click", () => {
-      window.location.href = `item.html?id= ${item.id}`;    
+      window.location.href =`item.html?id= ${item.id}`;    
     });
 
     const formattedDate = item.created_at
