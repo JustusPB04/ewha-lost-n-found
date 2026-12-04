@@ -50,7 +50,7 @@ async function loadItemDetail() {
     return;
   }
 
-  // 1. items + categories 조회 (search.js와 동일한 컬럼 구조)
+
   const { data: item, error } = await supabaseClient
     .from("items")
     .select(`
@@ -74,7 +74,6 @@ async function loadItemDetail() {
     return;
   }
 
-  // 2. 텍스트 필드 렌더링
   itemCategory.textContent = item.categories?.name || "Uncategorized";
   itemName.textContent = item.name || "Unnamed Item";
   itemCreatedAt.textContent = `Posted on ${formatDate(item.created_at)}`;
@@ -84,7 +83,7 @@ async function loadItemDetail() {
   itemDescription.textContent =
     item.description || "No description provided.";
 
-  // 3. item_images 조회 및 렌더링 (search.js와 동일한 item-images 버킷 & getPublicUrl)
+
   const { data: imagesData, error: imagesError } = await supabaseClient
     .from("item_images")
     .select("id, storage_path, created_at")
@@ -99,30 +98,49 @@ async function loadItemDetail() {
   const validImages = (imagesData || []).filter((img) => img.storage_path);
 
   if (validImages.length > 0) {
-    validImages.forEach((img) => {
-      const { data: publicUrlData } = supabaseClient.storage
+    for (const img of validImages) {
+      const { data: signedUrlData, error: signedUrlError } = await supabaseClient.storage
         .from("item-images")
-        .getPublicUrl(img.storage_path);
+        .createSignedUrl(img.storage_path, 60);
 
-      if (publicUrlData?.publicUrl) {
+      if (signedUrlError) {
+        console.error("Failed to create signed URL:", signedUrlError);
+        continue;
+      }
+
+      if (signedUrlData?.signedUrl) {
         const imgEl = document.createElement("img");
-        imgEl.src = publicUrlData.publicUrl;
+        imgEl.src = signedUrlData.signedUrl;
         imgEl.alt = item.name || "Item image";
         itemImagesContainer.appendChild(imgEl);
       }
-    });
+    }
   }
 
   if (itemImagesContainer.children.length === 0) {
     itemImagesContainer.innerHTML = `<div class="no-image-box">📦</div>`;
   }
 
-  // 4. 본인 게시글일 경우 삭제 버튼 활성화
+  // 4. 본인 게시글일 경우 삭제 버튼 활성화 및 Storage 파일 삭제 연동
   const currentUserId = sessionData.session.user?.id;
   if (currentUserId && currentUserId === item.user_id) {
     ownerActions.style.display = "flex";
     deleteItemBtn.onclick = async () => {
       if (!confirm("Are you sure you want to delete this item?")) return;
+
+
+      const filePaths = validImages.map((img) => img.storage_path);
+
+      if (filePaths.length > 0) {
+        const { error: storageDeleteError } = await supabaseClient.storage
+          .from("item-images")
+          .remove(filePaths);
+
+        if (storageDeleteError) {
+          console.error("Failed to delete images from storage:", storageDeleteError);
+        }
+      }
+
 
       const { error: deleteError } = await supabaseClient
         .from("items")
