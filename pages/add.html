@@ -51,7 +51,13 @@
       </p>
       <p>
         <label for="found-location">Location Found</label><br>
-        <input type="text" id="found-location" required>
+        <select id="found-location" required>
+          <option value="">Select a location</option>
+          <option value="Library">Library</option>
+          <option value="Cafeteria">Cafeteria</option>
+          <option value="Classroom">Classroom</option>
+          <option value="Other">Other</option>
+        </select>
       </p>
       <p>
         <label for="storage-location">Storage Location</label><br>
@@ -79,108 +85,7 @@
 <script src="../js/navigation.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
 
-<script>
-    const form = document.getElementById('add-form');
-    const message = document.getElementById('message');
-    let user = null;
-
-    function showMessage(text, type) {
-        message.textContent = text;
-        message.className = type;
-    }
-
-    // Load categories from database
-    async function loadCategories() {
-        const { data, error } = await supabaseClient
-            .from('categories')
-            .select('id, name');
-
-        if (error) {
-            showMessage('Failed to load categories.', 'error');
-            return;
-        }
-
-        const select = document.getElementById('category');
-
-        data.forEach((category) => {
-            select.innerHTML +=
-                `<option value="${category.id}">${category.name}</option>`;
-        });
-    }
-
-    // Initialize page after authentication check
-    async function initializePage() {
-        user = await requireAuthentication();
-
-        if (!user) {
-            return;
-        }
-
-        await loadCategories();
-    }
-
-    // Upload item
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        showMessage('Uploading...', '');
-
-        const { data: item, error } = await supabaseClient
-            .from('items')
-            .insert({
-                user_id: user.id,
-                category_id: document.getElementById('category').value,
-                name: document.getElementById('name').value,
-                found_date: document.getElementById('found-date').value,
-                found_location: document.getElementById('found-location').value,
-                pickup_method: document.getElementById('storage-location').value,
-                description: document.getElementById('description').value
-            })
-            .select('id')
-            .single();
-
-        if (error) {
-            showMessage('Failed to save the item.', 'error');
-            return;
-        }
-
-        const photos = document.getElementById('photos').files;
-
-        for (let i = 0; i < photos.length; i++) {
-            const compressed = await imageCompression(
-                photos[i],
-                { maxSizeMB: 1 }
-            );
-
-                       const path = `${item.id}/image-${i + 1}.${photos[i].type.split('/')[1]}`;
-
-            const { error: uploadError } = await supabaseClient.storage
-                .from('item-images')
-                .upload(path, compressed);
-
-            if (uploadError) {
-                showMessage('Failed to upload photos.', 'error');
-                return;
-            }
-
-            const { error: imageError } = await supabaseClient
-                .from('item_images')
-                .insert({
-                    item_id: item.id,
-                    storage_path: path
-                });
-
-            if (imageError) {
-                showMessage('Failed to save image information.', 'error');
-                return;
-            }
-        }
-
-        showMessage('Item uploaded successfully!', 'success');
-        form.reset();
-    });
-
-    initializePage();
-</script>
+<script src="../js/add.js"></script>
 </body>
 </html>
 
