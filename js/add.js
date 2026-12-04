@@ -1,5 +1,5 @@
 // add.js - Upload a new found item (pages/add.html)
-// Requires: supabase-js CDN, browser-image-compression CDN, js/supabase.js
+// Requires: supabase-js CDN, browser-image-compression CDN, js/supabase.js, js/auth-guard.js
 
 const BUCKET = "item-images";
 
@@ -13,20 +13,6 @@ let currentUser = null;
 function showMessage(text, type) {
   message.textContent = text;
   message.className = type;
-}
-
-// Redirect to the login page if the user is not logged in
-async function checkLogin() {
-  const { data } = await supabaseClient.auth.getSession();
-
-  if (!data.session) {
-    alert("Please log in first.");
-    window.location.href = "../index.html";
-    return false;
-  }
-
-  currentUser = data.session.user;
-  return true;
 }
 
 // Fill the category dropdown from the categories table
@@ -72,7 +58,7 @@ form.addEventListener("submit", async (event) => {
         category_id: categorySelect.value,
         name: document.getElementById("name").value.trim(),
         found_date: document.getElementById("found-date").value,
-        found_location: document.getElementById("found-location").value.trim(),
+        found_location: document.getElementById("found-location").value,
         pickup_method: document.getElementById("storage-location").value.trim(),
         description: document.getElementById("description").value.trim() || null
       })
@@ -111,6 +97,15 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = false;
   }
 });
+
+// Run on page load: auth-guard.js sends logged-out users back to index.html
+async function initializePage() {
+  currentUser = await requireAuthentication();
+  if (!currentUser) return;
+  await loadCategories();
+}
+
+initializePage();
 
 // Run on page load
 checkLogin().then((loggedIn) => {
