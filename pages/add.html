@@ -13,15 +13,14 @@
   </style>
 </head>
 <body>
-
   <header>
     <h1>lostnfound</h1>
     <nav>
-      <div>
+      <div class="nav-left">
         <a href="add.html">add</a>
         <a href="search.html">search</a>
       </div>
-      <div>
+      <div class="nav-right">
         <a href="#" id="logout-button">logout</a>
         <a href="profile.html">mypage</a>
       </div>
@@ -52,7 +51,13 @@
       </p>
       <p>
         <label for="found-location">Location Found</label><br>
-        <input type="text" id="found-location" required>
+        <select id="found-location" required>
+          <option value="">Select a location</option>
+          <option value="Library">Library</option>
+          <option value="Cafeteria">Cafeteria</option>
+          <option value="Classroom">Classroom</option>
+          <option value="Other">Other</option>
+        </select>
       </p>
       <p>
         <label for="storage-location">Storage Location</label><br>
@@ -73,12 +78,14 @@
     <p>&copy; 2026 Gitastic5. All rights reserved.</p>
   </footer>
 
-  <!-- Supabase JS library -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- browser-image-compression: compresses photos before upload (NFR-03) -->
-  <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
-  <script src="../js/supabase.js"></script>
-  <script src="../js/navigation.js"></script>
-  <script src="../js/add.js"></script>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/auth-guard.js"></script>
+<script src="../js/navigation.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+
+<script src="../js/add.js"></script>
 </body>
 </html>
+
