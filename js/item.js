@@ -1,155 +1,167 @@
-const statusMessage = document.getElementById("statusMessage");
-const detailCard = document.getElementById("detailCard");
-const itemImagesContainer = document.getElementById("itemImagesContainer");
-const itemCategory = document.getElementById("itemCategory");
-const itemName = document.getElementById("itemName");
-const itemCreatedAt = document.getElementById("itemCreatedAt");
-const itemLocation = document.getElementById("itemLocation");
-const itemFoundDate = document.getElementById("itemFoundDate");
-const itemPickupMethod = document.getElementById("itemPickupMethod");
-const itemDescription = document.getElementById("itemDescription");
-const ownerActions = document.getElementById("ownerActions");
-const deleteItemBtn = document.getElementById("deleteItemBtn");
 
-function formatDate(dateString) {
-  if (!dateString) return "Unknown";
-  return new Date(dateString).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric"
-  });
+// item.js - Load and display item details (pages/item.html)
+
+const message = document.getElementById("message");
+const itemContainer = document.getElementById("itemContainer");
+const imageContainer = document.getElementById("imageContainer");
+
+const itemName = document.getElementById("itemName");
+const itemCategory = document.getElementById("itemCategory");
+const itemDescription = document.getElementById("itemDescription");
+const foundDate = document.getElementById("foundDate");
+const foundLocation = document.getElementById("foundLocation");
+const pickupMethod = document.getElementById("pickupMethod");
+const foundButton = document.getElementById("foundButton");
+
+function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.className = isError ? "text-danger" : "text-muted";
+    message.style.display = "block";
+    itemContainer.style.display = "none";
 }
 
-function showStatus(message, isError = false) {
-  if (detailCard) detailCard.style.display = "none";
-  if (statusMessage) {
-    statusMessage.textContent = message;
-    statusMessage.className = isError ? "error" : "";
-    statusMessage.style.display = "block";
-  }
+function formatDate(dateString) {
+    if (!dateString) return "Unknown";
+
+    return new Date(dateString).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
 }
 
 async function loadItemDetail() {
-  const { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.getSession();
+    try {
+        // 1. Check login
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
 
-  if (sessionError) {
-    console.error("Failed to check session:", sessionError);
-  }
+        if (sessionError) throw sessionError;
 
-  if (!sessionData?.session) {
-    showStatus("Please log in to view item details.", true);
-    return;
-  }
+        if (!sessionData.session) {
+            showMessage("Please log in to view item details.", true);
+            return;
+        }
 
-  const params = new URLSearchParams(window.location.search);
-  const itemId = params.get("id");
+        // 2. Get item ID from URL
+        const params = new URLSearchParams(window.location.search);
+        const itemId = params.get("id");
 
-  if (!itemId) {
-    showStatus("Invalid item ID.", true);
-    return;
-  }
+        if (!itemId) {
+            showMessage("Invalid item ID.", true);
+            return;
+        }
 
-  // 1. items + categories 조회 (search.js와 동일한 컬럼 구조)
-  const { data: item, error } = await supabaseClient
-    .from("items")
-    .select(`
-      id,
-      user_id,
-      category_id,
-      name,
-      description,
-      pickup_method,
-      found_date,
-      found_location,
-      created_at,
-      categories ( name )
-    `)
-    .eq("id", itemId)
-    .single();
+        // 3. Load item from database
+        const { data: item, error: itemError } = await supabaseClient
+            .from("items")
+            .select(`
+                id,
+                user_id,
+                name,
+                description,
+                pickup_method,
+                found_date,
+                found_location,
+                created_at,
+                categories ( name )
+            `)
+            .eq("id", itemId)
+            .single();
 
-  if (error || !item) {
-    console.error("Failed to load item detail:", error);
-    showStatus("Item not found or failed to load.", true);
-    return;
-  }
+        if (itemError) throw itemError;
 
-  // 2. 텍스트 필드 렌더링
-  itemCategory.textContent = item.categories?.name || "Uncategorized";
-  itemName.textContent = item.name || "Unnamed Item";
-  itemCreatedAt.textContent = `Posted on ${formatDate(item.created_at)}`;
-  itemLocation.textContent = item.found_location || "Unknown";
-  itemFoundDate.textContent = formatDate(item.found_date || item.created_at);
-  itemPickupMethod.textContent = item.pickup_method || "Not specified";
-  itemDescription.textContent =
-    item.description || "No description provided.";
+        // 4. Display item information
+        itemName.textContent = item.name || "Unnamed Item";
+        itemCategory.textContent = item.categories?.name || "Uncategorized";
+        itemDescription.textContent =
+            item.description || "No description provided.";
+        foundDate.textContent = formatDate(item.found_date);
+        foundLocation.textContent = item.found_location || "Unknown";
+        pickupMethod.textContent =
+            item.pickup_method || "Not specified";
 
-  // 3. item_images 조회 및 렌더링 (search.js와 동일한 item-images 버킷 & getPublicUrl)
-  const { data: imagesData, error: imagesError } = await supabaseClient
-    .from("item_images")
-    .select("id, storage_path, created_at")
-    .eq("item_id", itemId)
-    .order("created_at", { ascending: true });
+        // 5. Load images from item_images
+        imageContainer.innerHTML = "";
 
-  if (imagesError) {
-    console.error("Failed to load item images:", imagesError);
-  }
+        const { data: images, error: imagesError } = await supabaseClient
+            .from("item_images")
+            .select("storage_path")
+            .eq("item_id", itemId)
+            .order("created_at", { ascending: true });
 
-  itemImagesContainer.innerHTML = "";
-  const validImages = (imagesData || []).filter((img) => img.storage_path);
+        if (imagesError) throw imagesError;
 
-  if (validImages.length > 0) {
-    validImages.forEach((img) => {
-      const { data: publicUrlData } = supabaseClient.storage
-        .from("item-images")
-        .getPublicUrl(img.storage_path);
+        if (images && images.length > 0) {
+            for (const image of images) {
+                if (!image.storage_path) continue;
 
-      if (publicUrlData?.publicUrl) {
-        const imgEl = document.createElement("img");
-        imgEl.src = publicUrlData.publicUrl;
-        imgEl.alt = item.name || "Item image";
-        itemImagesContainer.appendChild(imgEl);
-      }
-    });
-  }
+                // Private bucket: create a temporary signed URL
+                const { data: urlData, error: urlError } =
+                    await supabaseClient.storage
+                        .from("item-images")
+                        .createSignedUrl(image.storage_path, 3600);
 
-  if (itemImagesContainer.children.length === 0) {
-    itemImagesContainer.innerHTML = `<div class="no-image-box">📦</div>`;
-  }
+                if (urlError) {
+                    console.error("Could not load image:", urlError);
+                    continue;
+                }
 
-  // 4. 본인 게시글일 경우 삭제 버튼 활성화
-  const currentUserId = sessionData.session.user?.id;
-  if (currentUserId && currentUserId === item.user_id) {
-    ownerActions.style.display = "flex";
-    deleteItemBtn.onclick = async () => {
-      if (!confirm("Are you sure you want to delete this item?")) return;
+                const img = document.createElement("img");
+                img.src = urlData.signedUrl;
+                img.alt = item.name || "Item image";
+                img.className = "item-image";
 
-      const { error: deleteError } = await supabaseClient
-        .from("items")
-        .delete()
-        .eq("id", item.id);
+                imageContainer.appendChild(img);
+            }
+        }
 
-      if (deleteError) {
-        alert("Failed to delete item: " + deleteError.message);
-        return;
-      }
+        if (imageContainer.children.length === 0) {
+            imageContainer.textContent = "No images available.";
+        }
 
-      alert("Item deleted.");
-      window.location.href = "search.html";
-    };
-  }
+        // 6. Mark item as returned (delete item)
+        foundButton.addEventListener("click", async () => {
+            const confirmed = confirm(
+                "Are you sure you want to mark this item as returned?"
+            );
 
-  statusMessage.style.display = "none";
-  detailCard.style.display = "block";
+            if (!confirmed) return;
+
+            foundButton.disabled = true;
+
+            const { error: deleteError } = await supabaseClient
+                .from("items")
+                .delete()
+                .eq("id", item.id);
+
+            if (deleteError) {
+                alert("Failed to mark item as returned: " + deleteError.message);
+                foundButton.disabled = false;
+                return;
+            }
+
+            alert("Item successfully marked as returned.");
+
+            const params = new URLSearchParams(window.location.search);
+            const source = params.get("from");
+
+            if (source === "profile") {
+                window.location.href = "profile.html";
+            } else {
+                window.location.href = "search.html";
+            }
+        });
+
+        // 7. Show item details
+        message.style.display = "none";
+        itemContainer.style.display = "block";
+
+    } catch (error) {
+        console.error("Failed to load item:", error);
+        showMessage("Failed to load item details: " + error.message, true);
+    }
 }
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    loadItemDetail();
-  } else {
-    showStatus("Please log in first to view item details.", true);
-  }
-});
-
-// initial load
+// Start loading the item
 loadItemDetail();

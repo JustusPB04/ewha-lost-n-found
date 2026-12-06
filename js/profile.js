@@ -78,7 +78,7 @@ async function loadMyItems(userId) {
     card.className = "item-card";
 
     card.addEventListener("click", () => {
-      window.location.href = `itempage.html?id=${item.id}`;
+      window.location.href = `item.html?id=${item.id}&from=profile`;
     });
     const leftWrapper = document.createElement("div");
     leftWrapper.className = "item-left";

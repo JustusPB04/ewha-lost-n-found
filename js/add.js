@@ -48,7 +48,6 @@ form.addEventListener("submit", async (event) => {
 
   submitButton.disabled = true;
   showMessage("Uploading...", "");
-
   try {
     // 1. Save the item first (its id is needed for the photo folder)
     const { data: item, error: itemError } = await supabaseClient
@@ -106,8 +105,3 @@ async function initializePage() {
 }
 
 initializePage();
-
-// Run on page load
-checkLogin().then((loggedIn) => {
-  if (loggedIn) loadCategories();
-});
