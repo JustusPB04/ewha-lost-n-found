@@ -7,9 +7,11 @@ Ewha Lost & Found is a web application designed to help Ewha Womans University s
 - How do I run it?
 
 This project is built with vanilla HTML, CSS, JavaScript, and Supabase, requiring no complex build steps.
-1. Clone the repository:```bash
+1. Clone the repository:
+```bash
 git clone [https://github.com](https://github.com/JustusPB04/ewha-lost-n-found.git)
-cd ewha-lost-n-found```
+cd ewha-lost-n-found
+```
 
 2. Open with a local development server:
 	• Open the project folder in VS Code.
