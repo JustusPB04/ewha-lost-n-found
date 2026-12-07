@@ -1,10 +1,10 @@
 # ewha-lost-n-found
 
-1. What is this?
+- What is this?
 
 Ewha Lost & Found is a web application designed to help Ewha Womans University students easily report, search, and claim lost and found items on campus. Users can sign up, register found items with photos, locations, and pickup methods, filter items by category, and mark items as returned once claimed.
 
-2. How do I run it?
+- How do I run it?
 
 This project is built with vanilla HTML, CSS, JavaScript, and Supabase, requiring no complex build steps.
 1. Clone the repository:bash
@@ -16,7 +16,7 @@ cd ewha-lost-n-found
 	• Install the Live Server extension if you haven't already.
 	• Right-click index.html and select "Open with Live Server" (or click Go Live at the bottom right).
 
-3. What does it look like?
+- What does it look like?
 
 <img width="2880" height="1462" alt="화면 캡처 2026-12-07 144100" src="https://github.com/user-attachments/assets/2b18f1c7-9cb5-42fa-841d-a7dec1db463e" />
 
@@ -24,7 +24,7 @@ cd ewha-lost-n-found
 
 
 
-4. How do I contribute?
+- How do I contribute?
 
 Please follow these steps to keep the repository clean:
 1. Create a branch from main for your feature or bug fix (git checkout -b feature/your-feature-name).
@@ -33,6 +33,6 @@ Please follow these steps to keep the repository clean:
 4. Open a Pull Request describing what you changed and link any related issues.
 
 
-5. What is the license?
+- What is the license?
 
 This project is licensed under the MIT License. See the LICENSE file for details (free to use, modify, and distribute for educational and non-commercial purposes).
