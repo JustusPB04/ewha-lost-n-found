@@ -1,20 +1,17 @@
-Change Log
-2026-12-07
+# Changelog
 
+## [1.0.0] - 2026-12-07
 
-Added
+### Added
+- Lost and found item upload (add.html, add.js) with image upload and predefined campus locations
+- Item detail view (item.html, item.js) with signed image URLs, login check, and "Mark as Returned"
+- My Page (profile.html, profile.js) and category-based item loading
+- Responsive navigation bar and global CSS styling
 
-• Lost and found item upload functionality (add.js, add.html) with image upload and predefined campus locations
-• Item detail view (item.html, item.js) with signed image URLs, authentication check, and return status handling
-• User profile management (profile.js) and category-based item loading
-• Responsive navigation bar and global CSS styling
+### Fixed
+- Page access and session handling across pages
+- Item detail link (itempage → item) and removal of duplicate pages
 
-Fixed
-
-• Page access routing and session functionality across pages
-• Item detail link routing (itempage to item) and redundant page cleanup
-
-Docs
-
-• Added README.md with project overview, setup instructions, screenshots, contribution guide, and MIT license
-• Added CHANGELOG.md following Keep a Changelog format
+### Docs
+- README with overview, setup, screenshots, contribution guide, and license
+- CHANGELOG.md in Keep a Changelog format
