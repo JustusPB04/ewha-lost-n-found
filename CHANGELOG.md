@@ -1,5 +1,13 @@
 # Changelog
+## [1.0.1] - 2026-12-07
 
+### Added
+- MIT LICENSE file
+
+### Fixed
+- README: complete clone URL, setup commands in a code block, correct license wording
+- CHANGELOG: version headings in Keep a Changelog format
+  
 ## [1.0.0] - 2026-12-07
 
 ### Added
