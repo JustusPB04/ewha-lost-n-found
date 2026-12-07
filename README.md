@@ -9,7 +9,7 @@ Ewha Lost & Found is a web application designed to help Ewha Womans University s
 This project is built with vanilla HTML, CSS, JavaScript, and Supabase, requiring no complex build steps.
 1. Clone the repository:
 ```bash
-git clone [https://github.com](https://github.com/JustusPB04/ewha-lost-n-found.git)
+git clone https://github.com/JustusPB04/ewha-lost-n-found.git
 cd ewha-lost-n-found
 ```
 
