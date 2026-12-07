@@ -32,6 +32,7 @@ Please follow these steps to keep the repository clean:
 3. Test thoroughly on a local server before submitting changes.
 4. Open a Pull Request describing what you changed and link any related issues.
 
+
 5. What is the license?
 
 This project is licensed under the MIT License. See the LICENSE file for details (free to use, modify, and distribute for educational and non-commercial purposes).
