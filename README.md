@@ -7,9 +7,9 @@ Ewha Lost & Found is a web application designed to help Ewha Womans University s
 - How do I run it?
 
 This project is built with vanilla HTML, CSS, JavaScript, and Supabase, requiring no complex build steps.
-1. Clone the repository:bash
-git clone https://github.com
-cd ewha-lost-n-found
+1. Clone the repository:```bash
+git clone [https://github.com](https://github.com/JustusPB04/ewha-lost-n-found.git)
+cd ewha-lost-n-found```
 
 2. Open with a local development server:
 	• Open the project folder in VS Code.
@@ -35,4 +35,4 @@ Please follow these steps to keep the repository clean:
 
 - What is the license?
 
-This project is licensed under the MIT License. See the LICENSE file for details (free to use, modify, and distribute for educational and non-commercial purposes).
+This project is licensed under the MIT License. See the LICENSE file for details (free to use, modify, and distribute).
