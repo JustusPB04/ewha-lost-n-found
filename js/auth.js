@@ -5,7 +5,6 @@ const form = document.getElementById("login-form");
 const message = document.getElementById("login-message");
 const registerButton = document.getElementById("register-button");
 const registerMessage = document.getElementById("register-message");
-const logoutButton = document.getElementById("logout-button");
 
 // Display messages
 function showMessage(text, type) {
@@ -117,19 +116,4 @@ registerButton.addEventListener("click", async () => {
     } finally {
         registerButton.disabled = false;
     }
-});
-
-// Logout
-logoutButton.addEventListener("click", async (event) => {
-    event.preventDefault();
-
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-        showMessage("Logout failed. Please try again.", "error");
-        return;
-    }
-
-    showMessage("You have been logged out.", "success");
-    showRegisterMessage("", "");
 });
